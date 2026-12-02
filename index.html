@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 231 Gates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Miriam+Libre:wght@400;700&display=swap">
+<style>
+:root{
+  /* Plan: plain-language steps in book type beside a dark vector scope that stays in view,
+     then one long greenbar printout carrying the chart. Prose speaks in the book face, the
+     machine in printer type, and a single red pencil marks whatever a hunt finds. */
+  --desk:#E7EAE4;
+  --paper:#FBFCF7;
+  --band:#E1ECDA;
+  --ink:#19223D;
+  --ink-soft:#586279;
+  --ink-faint:#7A849B;
+  --rule:#C5CFC1;
+  --pencil:#C22D3F;
+  --scope:#0A1120;
+  --scope-edge:#26324A;
+  --book:"Frank Ruhl Libre","Cardo","Times New Roman",serif;
+  --machine:"IBM Plex Mono","Liberation Mono","Courier New",monospace;
+  --letters:"Miriam Libre","Open Sans","DejaVu Sans",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --desk:#11151D; --paper:#1A2029; --band:#1E2A2B; --ink:#E4E9F3; --ink-soft:#9BA6BA;
+    --ink-faint:#7C889E; --rule:#343E4C; --pencil:#FF7183; --scope:#060A13; --scope-edge:#2C3852;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --desk:#11151D; --paper:#1A2029; --band:#1E2A2B; --ink:#E4E9F3; --ink-soft:#9BA6BA;
+  --ink-faint:#7C889E; --rule:#343E4C; --pencil:#FF7183; --scope:#060A13; --scope-edge:#2C3852;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--desk);color:var(--ink);font-family:var(--book);font-size:1.0625rem;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+a{color:inherit;text-decoration-color:var(--pencil);text-decoration-thickness:2px;text-underline-offset:.2em}
+:focus-visible{outline:2px solid var(--pencil);outline-offset:2px}
+bdi.he,.he{font-family:var(--book)}
+h2{font-size:1.65rem;font-weight:500;line-height:1.15;margin:0;text-wrap:balance}
+h3{font-size:1.14rem;font-weight:700;line-height:1.2;margin:0 0 .25rem;text-wrap:balance}
+
+.wrap{max-width:74rem;margin:0 auto;padding:clamp(1.25rem,3vw,2.75rem) clamp(1rem,3vw,2rem) 4rem;display:flex;flex-direction:column;gap:clamp(2.25rem,4.5vw,3.5rem)}
+.btn{font:500 .84rem/1 var(--machine);color:var(--ink);background:transparent;border:1.5px solid var(--ink);border-radius:2px;padding:.74em 1em;cursor:pointer}
+.btn:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:color-mix(in srgb,var(--ink) 84%,var(--pencil))}
+
+/* ---------- hero: steps on the left, the scope held in view on the right ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:clamp(1.5rem,3.5vw,3.25rem);row-gap:1.9rem;align-items:start}
+.head{grid-column:1;grid-row:1}
+.steps{grid-column:1;grid-row:2}
+.deck{grid-column:1;grid-row:3}
+.bench{grid-column:2;grid-row:1 / span 3;position:sticky;top:1rem;display:flex;flex-direction:column;gap:.8rem;min-width:0}
+.title-he{font-size:clamp(3rem,6.4vw,4.6rem);font-weight:700;line-height:1;margin:0;text-align:left}
+h1{font-size:clamp(1.7rem,3vw,2.2rem);font-weight:500;line-height:1.1;margin:.5rem 0 1.1rem;text-wrap:balance}
+.dek{margin:0;max-width:34rem}
+
+.steps h2{margin-bottom:.9rem}
+.steps ol{list-style:none;margin:0;padding:0;counter-reset:step}
+.steps li{counter-increment:step;display:grid;grid-template-columns:1.7rem minmax(0,1fr);column-gap:.55rem;padding:.75rem 0 .95rem .9rem;border-left:3px solid var(--rule)}
+.steps li::before{content:counter(step);font:500 1.02rem/1.45 var(--machine);color:var(--ink-soft)}
+.steps li[aria-current="step"]{border-left-color:var(--ink)}
+.steps li[aria-current="step"]::before{color:var(--ink)}
+.steps p{margin:0 0 .65rem;max-width:31rem}
+
+.scope{position:relative;aspect-ratio:1;width:min(100%,max(17rem,calc(100svh - 8.6rem)));margin-inline:auto;background:var(--scope);border:1px solid var(--scope-edge);border-radius:14px;overflow:hidden}
+.scope canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.scope canvas:active{cursor:grabbing}
+.view{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.8rem;align-items:center;font-size:.95rem}
+.view input{width:100%;accent-color:var(--ink);margin:0}
+.scope-cap{margin:0;font-size:.95rem;color:var(--ink-soft)}
+
+.deck{display:grid;gap:.65rem;border-top:1px solid var(--rule);padding-top:1.4rem}
+.deck h2{margin-bottom:.35rem}
+.ctl{display:grid;grid-template-columns:6.4rem minmax(0,1fr);gap:.7rem;align-items:center}
+.ctl-name{font-size:.98rem}
+.stepper{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.stepper output{font:500 .84rem/1 var(--machine);min-width:8.7rem;text-align:center;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--ink);border-radius:2px;width:max-content;max-width:100%}
+.seg button{font:500 .8rem/1 var(--machine);padding:.66em .85em;background:transparent;border:0;cursor:pointer}
+.seg button + button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg .he{font-family:var(--letters);font-size:.95rem}
+.deck-note{margin:.3rem 0 0;font-size:.95rem;color:var(--ink-soft);max-width:33rem}
+
+/* ---------- the sign ---------- */
+.sign{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:1.75rem clamp(1.5rem,3.5vw,3.25rem);align-items:start;border-top:1px solid var(--rule);padding-top:1.9rem}
+.sign-head{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,22rem) minmax(0,34rem);gap:.5rem 3rem;align-items:baseline}
+.sign-head p,.lede p{margin:0;color:var(--ink-soft);font-size:1rem}
+.mishnah{display:flex;flex-direction:column;gap:.6rem}
+.mishnah-he{font-size:clamp(1.35rem,2.3vw,1.62rem);line-height:1.7;margin:0;font-weight:500}
+.mishnah-en{margin:0;color:var(--ink-soft);font-size:1rem;max-width:34rem}
+.src{margin:0;font-size:.9rem;color:var(--ink-soft)}
+.word{font:inherit;font-weight:700;background:none;border:0;padding:0 .1em;margin:0 .04em;cursor:pointer;position:relative;
+  text-decoration:underline;text-decoration-color:var(--pencil);text-decoration-thickness:2px;text-underline-offset:.24em}
+.word:hover{color:var(--pencil)}
+.word[data-state="found"]{text-decoration:none}
+.word[data-state="found"]::after{content:"";position:absolute;inset:.06em -.26em -.06em;border:2px solid var(--pencil);
+  border-radius:50% 46% 52% 48%/58% 52% 48% 44%;transform:rotate(-2deg);pointer-events:none}
+.word[data-state="never"]{text-decoration:line-through;text-decoration-color:var(--pencil);text-decoration-thickness:2px}
+.hunt{display:flex;flex-direction:column;gap:.9rem;min-width:0}
+.finder{display:flex;flex-direction:column;gap:.6rem}
+.finder label{font-size:1rem}
+.finder-row{display:flex;gap:.6rem}
+#word{flex:1;min-width:0;font-family:var(--book);font-weight:700;font-size:1.5rem;line-height:1;padding:.3em .55em;background:var(--paper);
+  border:1.5px solid var(--ink);border-radius:2px}
+#word::placeholder{color:var(--ink-faint);font-weight:500}
+.alphabet{display:flex;flex-wrap:wrap;gap:3px}
+.alphabet button{font-family:var(--letters);font-size:1rem;line-height:1;width:1.72em;height:1.9em;padding:0;background:var(--paper);border:1px solid var(--rule);border-radius:2px;cursor:pointer}
+.alphabet button:hover{border-color:var(--ink)}
+.alphabet .erase{width:auto;padding:0 .6em;font:500 .74rem/1 var(--machine)}
+.tries{margin:0;font-size:.95rem;color:var(--ink-soft)}
+.chip{font-family:var(--book);font-weight:700;font-size:1.08em;background:none;border:0;padding:0 .08em;cursor:pointer;color:var(--ink);
+  text-decoration:underline;text-decoration-color:var(--pencil);text-decoration-thickness:2px;text-underline-offset:.22em}
+.chip:hover{color:var(--pencil)}
+.result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.1rem;align-items:center;background:var(--paper);border:1px solid var(--rule);
+  border-left:3px solid var(--rule);border-radius:2px;padding:.85rem 1.1rem;min-height:6.6rem}
+.result.solo{grid-template-columns:minmax(0,1fr)}
+.result[data-state="found"]{border-left-color:var(--pencil)}
+.result[data-state="never"]{border-left-color:var(--ink-soft)}
+.result p{margin:0;font-size:1rem;line-height:1.45}
+.result .he{font-weight:700;font-size:1.18em}
+.result svg{display:block;width:8.2rem;height:auto}
+.result .seeit{font:500 .8rem/1 var(--machine);background:none;border:0;border-bottom:1.5px solid var(--ink);padding:0 0 .15em;margin-top:.55rem;cursor:pointer}
+
+/* ---------- printout ---------- */
+.lede{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,34rem);gap:.5rem 3rem;align-items:baseline;margin-bottom:1.1rem}
+.sheet{position:relative;background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:0 1.9rem}
+.sheet::before,.sheet::after{content:"";position:absolute;top:0;bottom:0;width:1.9rem;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,var(--desk) 0 .23rem,transparent .27rem) center top/100% 1.5rem repeat-y}
+.sheet::before{left:0;border-right:1px dashed var(--rule)}
+.sheet::after{right:0;border-left:1px dashed var(--rule)}
+.page + .page{border-top:1px dashed var(--rule)}
+.page-head{font:500 .76rem/1.4 var(--machine);letter-spacing:.03em;display:flex;flex-wrap:wrap;gap:.2rem 1.9rem;padding:1rem 1.1rem .55rem;font-variant-numeric:tabular-nums}
+.page-head .legend{flex-basis:100%;white-space:pre;color:var(--ink-soft);font-weight:400;margin-top:.3rem;line-height:1.25}
+.page-foot{font:400 .76rem/1.4 var(--machine);letter-spacing:.03em;padding:.75rem 1.1rem 1rem;color:var(--ink-soft);min-height:2.9rem}
+.page-foot .he,.page-head .he{font-family:var(--letters);font-size:1rem;color:var(--ink);letter-spacing:0}
+.scroller{overflow-x:auto}
+
+.wall{--cw:46px;--sw:calc(var(--cw)*.27);--pad:calc(var(--cw)*.095);--lh:1.3rem;--rankw:2.3rem;--trackh:calc(var(--lh)*2 + .62rem);
+  width:max-content;min-width:100%;font-family:var(--letters);font-size:.97rem}
+.wall[data-script="he"]{--off-up:calc(var(--pad) + var(--sw));--off-lo:var(--pad)}
+.wall[data-script="la"]{--off-up:3px;--off-lo:3px}
+.colnums,.line{display:flex;justify-content:center}
+.colnums{font:400 .66rem/1 var(--machine);color:var(--ink-soft);padding:.2rem 0 .35rem}
+.colnums i{font-style:normal;width:var(--cw);text-align:center}
+.colnums .gut,.rank,.endgut{width:var(--rankw);flex:none}
+.line:nth-child(even){background:var(--band)}
+.rank{font:400 .66rem/1 var(--machine);color:var(--ink-soft);align-self:center;text-align:right;padding-right:.6rem}
+.track{position:relative;width:calc(var(--cw)*21);height:var(--trackh);flex:none}
+.cell{position:absolute;top:0;bottom:0;width:var(--cw);left:calc(var(--c)*var(--cw));cursor:crosshair}
+.cell::before{content:"";position:absolute;left:calc(var(--pad) + var(--sw) - 1px);width:calc(var(--sw) + 2px);top:.2rem;bottom:.2rem;border-radius:999px;
+  background:color-mix(in srgb,var(--ink) 11%,transparent);opacity:0;transition:opacity .25s}
+.cell.on::before{opacity:1}
+.wall[data-script="la"] .cell::before{display:none}
+.cell:hover{box-shadow:inset 0 0 0 1px var(--ink-soft)}
+.cell.hit::after,.cell.twin::after{content:"";position:absolute;inset:-.1rem -.2rem;border:2px solid var(--pencil);
+  border-radius:50% 46% 52% 48%/58% 52% 48% 44%;transform:rotate(-2deg);z-index:3;pointer-events:none}
+.cell.twin::after{border-style:dashed;border-width:1.5px}
+.pr{position:absolute;z-index:2;display:flex;width:calc(var(--sw)*2);height:var(--lh);line-height:var(--lh);color:var(--ink-faint);pointer-events:none;white-space:nowrap}
+.pr span{width:var(--sw);text-align:center}
+.wall[data-script="he"] .pr{direction:rtl}
+.wall[data-script="la"] .pr{direction:ltr;font-family:var(--machine);font-size:.68rem;width:auto}
+.wall[data-script="la"] .pr span{width:auto}
+.wall[data-script="la"] .pr.lo{margin-left:2ch}
+.pr.up{top:.31rem;left:var(--off-up);transform:translateX(calc(var(--c)*var(--cw)));
+  transition:transform .32s cubic-bezier(.3,.7,.2,1),color .25s,opacity .25s}
+.pr.lo{top:calc(.31rem + var(--lh));left:calc(var(--c)*var(--cw) + var(--off-lo));transition:color .25s,opacity .25s}
+.pr.on,.pr.hit{color:var(--ink)}
+.pr.up.on span:last-child,.pr.lo.on span:first-child{font-weight:700}
+.wall[data-script="la"] .pr.on{font-weight:500}
+.wall[data-script="la"] .pr.up.on span:last-child,.wall[data-script="la"] .pr.lo.on span:first-child{font-weight:500;text-decoration:underline;text-underline-offset:2px}
+.wall[data-show="top"] .pr.lo,.wall[data-show="bottom"] .pr.up{opacity:.22}
+.wall.still .pr.up{transition:none}
+.pr.up.hop{transition:none;animation:hop .2s ease}
+@keyframes hop{from{opacity:0}to{opacity:1}}
+.wall.rise .pr.lo{animation:rise .34s cubic-bezier(.3,.7,.2,1)}
+.wall.fall .pr.lo{animation:fall .34s cubic-bezier(.3,.7,.2,1)}
+@keyframes rise{from{transform:translateY(var(--trackh));opacity:.1}}
+@keyframes fall{from{transform:translateY(calc(var(--trackh)*-1));opacity:.1}}
+
+.index-note{margin:0;padding:1rem 1.1rem .2rem;max-width:44rem;color:var(--ink-soft);font-size:1rem}
+#overview{display:block;cursor:pointer;margin:0 auto}
+
+/* ---------- notes ---------- */
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.75rem 2.5rem;border-top:1px solid var(--rule);padding-top:1.75rem}
+.notes h3{font-size:1.2rem;margin-bottom:.5rem}
+.notes p{margin:0 0 .7rem;font-size:1rem}
+.notes dl{margin:0}
+.notes dt{font-weight:700;margin-top:.55rem}
+.notes dt:first-child{margin-top:0}
+.notes dd{margin:0;font-size:1rem}
+.credit{margin:0;color:var(--ink-soft);font-size:.95rem;max-width:46rem}
+
+@media (max-width:960px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .head,.steps,.deck,.bench{grid-column:1;grid-row:auto}
+  .bench{top:0;z-index:6;background:var(--desk);padding:.5rem 0 .7rem;border-bottom:1px solid var(--rule)}
+  .scope{width:min(100%,max(15rem,42svh))}
+  .scope-cap .more{display:none}
+  .scope-cap{font-size:.9rem}
+  .sign,.sign-head,.lede{grid-template-columns:minmax(0,1fr)}
+  .notes{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+  .sheet{padding:0 1.3rem}
+  .sheet::before,.sheet::after{width:1.3rem}
+  .wall{--cw:40px}
+  .wall[data-script="la"] .pr{font-size:.6rem}
+  .ctl{grid-template-columns:minmax(0,1fr);gap:.35rem}
+  .result{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <header class="head">
+      <p class="title-he" lang="he" dir="rtl">רל״א שערים</p>
+      <h1>The 231 Gates</h1>
+      <p class="dek">Sefer Yetzirah, an early Jewish book about creation, says the 22 Hebrew letters were set in a wheel with 231 gates. It adds a short riddle, which it calls a sign. In the 1970s the scholar David Blumenthal read that sign as a clue to one position of the wheel, and had a computer try every position to find it. He tells the story in his essay <a href="http://davidblumenthal.org/CreatorandComputer.html">The Creator and the Computer</a>. This page rebuilds his program so you can turn the wheel yourself.</p>
+    </header>
+
+    <div class="bench" id="bench">
+      <div class="scope" id="scope">
+        <canvas id="wheel" tabindex="0" role="img" aria-label="Two wheels of letter pairs, 21 spokes and 11 rings each. Arrow keys turn the top wheel and lift the bottom lines."></canvas>
+      </div>
+      <div class="view">
+        <span>Bird's eye</span>
+        <input type="range" id="tilt" min="0" max="100" value="0" aria-label="Viewing angle, from bird's eye to eye level">
+        <span>Eye level</span>
+      </div>
+      <p class="scope-cap"><span id="scopeHint">Seen from above. Drag the wheel to turn the top pairs.</span> <span class="more" id="scopeCap"></span></p>
+    </div>
+
+    <section class="steps" aria-labelledby="steps-h">
+      <h2 id="steps-h">The idea, one step at a time</h2>
+      <ol id="steps">
+        <li data-step="1"><div>
+          <h3>Start with pairs</h3>
+          <p>Hebrew has 22 letters. Join each one to every other and you get 231 pairs, like <bdi lang="he" class="he">אב</bdi> and <bdi lang="he" class="he">גנ</bdi>. Here they sit on a wheel of 21 spokes, 11 pairs to a spoke.</p>
+          <button type="button" class="btn" data-go="1">Show this wheel</button>
+        </div></li>
+        <li data-step="2"><div>
+          <h3>Flip every pair</h3>
+          <p>The mishnah says: alef with all of them, and all of them with alef. So make a second wheel with each pair turned round: <bdi lang="he" class="he">בא</bdi>, <bdi lang="he" class="he">נג</bdi>. These are the reverse pairs.</p>
+          <button type="button" class="btn" data-go="2">Show the flipped wheel</button>
+        </div></li>
+        <li data-step="3"><div>
+          <h3>Stack the wheels</h3>
+          <p>Set the flipped wheel on top of the first. One top pair over one bottom pair is what Blumenthal calls a gate. At the start every gate is linked: the top pair ends with the letter the bottom pair begins with, as in <bdi lang="he" class="he">תא</bdi> over <bdi lang="he" class="he">אב</bdi>.</p>
+          <button type="button" class="btn" data-go="3">Stack them</button>
+        </div></li>
+        <li data-step="4"><div>
+          <h3>Turn the top wheel</h3>
+          <p>The mishnah says the wheel turns forward and back. Move the top wheel one notch and every top pair meets a new partner. Where the two still share a letter they read as one three-letter word. The rest go dim.</p>
+          <button type="button" class="btn" data-go="4">Turn one notch</button>
+        </div></li>
+        <li data-step="5"><div>
+          <h3>Hunt for the sign</h3>
+          <p>The riddle names two words built from the same three letters: <bdi lang="he" class="he">ענג</bdi>, pleasure, and <bdi lang="he" class="he">נגע</bdi>, affliction. Keep turning until one of them appears as a gate. Only <bdi lang="he" class="he">נגע</bdi> ever does, 17 notches from the start.</p>
+          <button type="button" class="btn primary" data-go="5">Turn until it appears</button>
+        </div></li>
+        <li data-step="6"><div>
+          <h3>Stand at the rim</h3>
+          <p>The 1970s screen could also show the wheels from eye level, the top wheel overhead and the bottom one underfoot. The gate you found stands in front of you like a doorway.</p>
+          <button type="button" class="btn" data-go="6">Drop to eye level</button>
+        </div></li>
+      </ol>
+    </section>
+
+    <section class="deck" aria-labelledby="deck-h">
+      <h2 id="deck-h">Drive it yourself</h2>
+      <div class="ctl">
+        <span class="ctl-name">Top wheel</span>
+        <div class="stepper">
+          <button type="button" class="btn" id="turnL">Turn left</button>
+          <output id="sOut">Rotation 1 of 21</output>
+          <button type="button" class="btn" id="turnR">Turn right</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="ctl-name">Bottom wheel</span>
+        <div class="stepper">
+          <button type="button" class="btn" id="advUp">Lift</button>
+          <output id="aOut">Advance 1 of 11</output>
+          <button type="button" class="btn" id="advDown">Drop</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="ctl-name">Wheels shown</span>
+        <div class="seg" id="segShow" role="group" aria-label="Which wheels are shown">
+          <button type="button" data-show="both" aria-pressed="true">Both</button>
+          <button type="button" data-show="top" aria-pressed="false">Top only</button>
+          <button type="button" data-show="bottom" aria-pressed="false">Bottom only</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="ctl-name">Pairs on top</span>
+        <div class="seg" id="segSwap" role="group" aria-label="Which pairs ride on the top wheel">
+          <button type="button" data-swap="0" aria-pressed="true">Reverse, first run</button>
+          <button type="button" data-swap="1" aria-pressed="false">Forward, second run</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="ctl-name">Letters</span>
+        <div class="seg" id="segScript" role="group" aria-label="Which letters to show">
+          <button type="button" data-script="he" aria-pressed="true"><span class="he" lang="he">עברית</span></button>
+          <button type="button" data-script="la" aria-pressed="false">1978 letters</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="ctl-name"></span>
+        <div><button type="button" class="btn" id="reset">Back to the start</button></div>
+      </div>
+      <p class="deck-note">A rotation turns the top wheel one notch. An advance lifts every line of the bottom wheel one rank toward the rim. The printouts count from 1, so the starting position is rotation 1, advance 1.</p>
+    </section>
+  </div>
+
+  <section class="sign" aria-labelledby="sign-h">
+    <div class="sign-head">
+      <h2 id="sign-h">The sign itself</h2>
+      <p>This is the mishnah the whole experiment rests on. Tap an underlined word to hunt for it, or try a word of your own.</p>
+    </div>
+    <div class="mishnah">
+      <p class="mishnah-he" lang="he" dir="rtl">כ״ב אותיות יסוד קבועות בגלגל ברל״א שערים. חזר גלגל פנים ואחור. סימן לדבר: אין ב<button type="button" class="word" data-word="טובה">טובה</button> למעלה מ<button type="button" class="word" data-word="ענג">ענג</button>, ואין ב<button type="button" class="word" data-word="רעה">רעה</button> למטה מ<button type="button" class="word" data-word="נגע">נגע</button>.</p>
+      <p class="mishnah-en">Twenty-two foundation letters are fixed in a wheel with 231 gates. The wheel turns forward and back. A sign of it: nothing in good is above pleasure, and nothing in evil is below affliction.</p>
+      <p class="src">Sefer Yetzirah 2:4</p>
+    </div>
+    <div class="hunt">
+      <form class="finder" id="finder" autocomplete="off">
+        <label for="word">Try a word of three or four letters</label>
+        <div class="finder-row">
+          <input id="word" name="word" type="text" lang="he" dir="rtl" maxlength="6" placeholder="שער" spellcheck="false" autocomplete="off">
+          <button type="submit" class="btn">Hunt</button>
+        </div>
+        <div class="alphabet" id="alphabet" dir="rtl" role="group" aria-label="Hebrew letters, alef to tav"></div>
+        <p class="tries">Try <button type="button" class="chip" lang="he" data-word="טוב">טוב</button> and <button type="button" class="chip" lang="he" data-word="טבה">טבה</button>, the two respellings of <bdi lang="he" class="he">טובה</bdi> that the essay weighs, or <button type="button" class="chip" lang="he" data-word="שער">שער</button>, the word for gate.</p>
+      </form>
+      <div class="result" id="result" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="chart" aria-labelledby="chart-h">
+    <div class="lede">
+      <h2 id="chart-h">The wheels, cut open and laid flat</h2>
+      <p>This is what the computer printed. Each of the 11 lines is one ring of the wheels and each of the 21 positions is one spoke. The top wheel's pair is printed above the bottom wheel's. Dark gates are linked and read as one word. Grey gates are not linked.</p>
+    </div>
+    <div class="sheet">
+      <div class="page">
+        <div class="page-head" id="pageHead"></div>
+        <div class="scroller" id="wallScroll"><div class="wall" id="wall" data-script="he" data-show="both"></div></div>
+        <div class="page-foot" id="readout"></div>
+      </div>
+      <div class="page">
+        <div class="page-head" id="indexHead"></div>
+        <p class="index-note">Every chart of the run on one page. The 1970s printer made these one at a time. Each tile is a whole chart, with the 21 rotations running across and the 11 advances running down. Dark marks are linked gates. Pick a tile to load it.</p>
+        <div class="scroller"><canvas id="overview" role="img" aria-label="All 231 charts of this run as small tiles"></canvas></div>
+        <div class="page-foot" id="indexFoot"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes" aria-label="Notes">
+    <div>
+      <h3>Words used here</h3>
+      <dl>
+        <dt>Pair</dt><dd>Two letters. <bdi lang="he" class="he">אב</bdi> is a forward pair, in alphabet order. <bdi lang="he" class="he">בא</bdi> is its reverse.</dd>
+        <dt>Gate</dt><dd>One top pair over one bottom pair. Every chart has 231 of them.</dd>
+        <dt>Linked gate</dt><dd>A gate whose top pair ends with the letter its bottom pair begins with. It reads as one word: <bdi lang="he" class="he">נג</bdi> over <bdi lang="he" class="he">גע</bdi> gives <bdi lang="he" class="he">נגע</bdi>.</dd>
+        <dt>Rotation</dt><dd>How far the top wheel has turned. Rotation 1 is the start. Rotation 18 is 17 notches on.</dd>
+        <dt>Advance</dt><dd>How far the bottom wheel's lines have been lifted. Advance 1 is the start.</dd>
+        <dt>Chart</dt><dd>One setting of the two wheels, printed flat. A run has 21 × 11 = 231 charts.</dd>
+        <dt>The sign</dt><dd>The mishnah's riddle about <bdi lang="he" class="he">ענג</bdi> and <bdi lang="he" class="he">נגע</bdi>.</dd>
+      </dl>
+    </div>
+    <div>
+      <h3>What the 1970s run found</h3>
+      <p>The computer printed all 231 charts, 53,361 gates in total, and Blumenthal read them for the four key words of the sign. <bdi lang="he" class="he">נגע</bdi> turned up on the chart headed rotation 18.</p>
+      <p>He suggests the sign works like a tumbler in a lock. You turn the wheel until the word shows, and that is the setting the book means. He adds that no early source says how the chart was then used.</p>
+      <p>This rebuild shows why only <bdi lang="he" class="he">נגע</bdi> appears. In the first run a top pair always steps down the alphabet and a bottom pair always steps up. Two pairs can join into one word only when its middle letter is the earliest of the three. In <bdi lang="he" class="he">נגע</bdi> the middle letter <bdi lang="he" class="he">ג</bdi> is letter 3, ahead of <bdi lang="he" class="he">נ</bdi> (14) and <bdi lang="he" class="he">ע</bdi> (16). <bdi lang="he" class="he">ענג</bdi>, <bdi lang="he" class="he">רעה</bdi> and <bdi lang="he" class="he">טוב</bdi> each run straight down the alphabet, so no chart can hold them.</p>
+    </div>
+    <div>
+      <h3>How close this is to the original</h3>
+      <p>The chart matches the essay's Figures 1, 6 and 7 gate for gate. The 1978 letters option prints it as the line printer did, with CH, TZ, SH and TH for <bdi lang="he" class="he">ח</bdi>, <bdi lang="he" class="he">צ</bdi>, <bdi lang="he" class="he">ש</bdi> and <bdi lang="he" class="he">ת</bdi>. The display drew those four as ×, Σ, Ψ and Θ, and the wheel does the same.</p>
+      <p>The wheel follows Figures 2 to 5 and 8 to 10: two wheels of 21 spokes and 11 rings, seen from above or from eye level with one overhead and one underfoot.</p>
+      <p>New here are the Hebrew letters, the bright and dim marking of linked gates, the hunt for any word, the second run with forward pairs on top, and all 231 charts on one page.</p>
+      <p>One count needed settling. The essay's text puts <bdi lang="he" class="he">נגע</bdi> 17 spaces from the start and the respelled <bdi lang="he" class="he">טבה</bdi> 12 spaces from it. The printouts number the start as rotation 1. Figure 6 is headed rotation 18 and Figure 7 rotation 12, so the two charts are 17 and 11 notches from the start.</p>
+    </div>
+  </section>
+
+  <p class="credit">After “The Creator and the Computer” by David R. Blumenthal, first published in <i>Understanding Jewish Mysticism</i> (Ktav, 1978). The original mathematics and program were by Harry Sparks, and Russ Burns of Brown University's computer graphics program made the displays. Figure numbers are the essay's. This page is an independent rebuild. <a href="http://davidblumenthal.org/CreatorandComputer.html">Read the essay</a>.</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $ = (q, el) => (el || document).querySelector(q);
+const $$ = (q, el) => Array.from((el || document).querySelectorAll(q));
+const mod = (n, m) => ((n % m) + m) % m;
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const smooth = x => x * x * (3 - 2 * x);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= the machine ================= */
+const HE = Array.from('אבגדהוזחטיכלמנסעפצקרשת');
+const PRINT = ['A','B','G','D','H','V','Z','CH','T','I','K','L','M','N','S','O','P','TZ','Q','R','SH','TH'];   // as the line printer wrote them
+const DISP = ['A','B','G','D','H','V','Z','×','T','I','K','L','M','N','S','O','P','Σ','Q','R','Ψ','Θ'];        // as the display drew them
+const FINALS = {'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+const N = 22, COLS = 21, ROWS = 11;
+
+// Forward list: alef with all, bet with all ... Reverse list: all with alef (tav first), all with bet ...
+const FWD = [], REV = [];
+for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) FWD.push([i, j]);
+for (let i = 0; i < N; i++) for (let j = N - 1; j > i; j--) REV.push([j, i]);
+const key = p => p[0] * N + p[1];
+const IDX_F = new Map(FWD.map((p, i) => [key(p), i]));
+const IDX_R = new Map(REV.map((p, i) => [key(p), i]));
+const STD = {U: REV, L: FWD, IU: IDX_R, IL: IDX_F};   // first run: reverse pairs on top
+const SWP = {U: FWD, L: REV, IU: IDX_F, IL: IDX_R};   // second run: forward pairs on top
+const seqs = swap => swap ? SWP : STD;
+
+// s = top lines moved s spaces left (rotation s+1); a = bottom lines lifted a ranks (advance a+1)
+const upperAt = (swap, s, r, c) => seqs(swap).U[r * COLS + (c + s) % COLS];
+const lowerAt = (swap, a, r, c) => seqs(swap).L[((r + a) % ROWS) * COLS + c];
+const linkedAt = (swap, s, a, r, c) => upperAt(swap, s, r, c)[1] === lowerAt(swap, a, r, c)[0];
+const chartNo = (s, a) => a * COLS + s + 1;
+
+// every chart of both runs, precomputed: which of its 231 gates are linked
+const LINKS = [0, 1].map(sw => Array.from({length: ROWS}, (_, a) => Array.from({length: COLS}, (_, s) => {
+  const mask = new Uint8Array(ROWS * COLS); let n = 0;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (linkedAt(!!sw, s, a, r, c)) { mask[r * COLS + c] = 1; n++; }
+  return {mask, n};
+})));
+
+function normalize(str){
+  const out = [];
+  for (const ch of String(str)) { const i = HE.indexOf(FINALS[ch] || ch); if (i >= 0) out.push(i); }
+  return out;
+}
+function place(up, lo, swap){
+  const q = seqs(swap), iu = q.IU.get(key(up)), il = q.IL.get(key(lo));
+  if (iu === undefined || il === undefined) return null;
+  const ru = Math.floor(iu / COLS), cu = iu % COLS, rl = Math.floor(il / COLS), cl = il % COLS;
+  return {s: mod(cu - cl, COLS), a: mod(rl - ru, ROWS), r: ru, c: cl};
+}
+// Where, in all 462 charts, does a word stand as a gate?
+function locate(w){
+  if (w.length !== 3 && w.length !== 4) return {ok: false, why: 'length'};
+  const up = [w[0], w[1]], lo = w.length === 3 ? [w[1], w[2]] : [w[2], w[3]];
+  if (up[0] === up[1] || lo[0] === lo[1]) return {ok: false, why: 'double', up, lo};
+  const upDown = up[0] > up[1], loUp = lo[0] < lo[1];
+  if (upDown !== loUp) return {ok: false, why: upDown ? 'downhill' : 'uphill', up, lo};
+  const swap = !upDown, p = place(up, lo, swap);
+  const t = place([lo[1], lo[0]], [up[1], up[0]], swap);       // the same gate read upside-down
+  const twin = t && t.s === p.s && t.a === p.a && !(t.r === p.r && t.c === p.c) ? {r: t.r, c: t.c} : null;
+  return {ok: true, swap, s: p.s, a: p.a, r: p.r, c: p.c, up, lo, linked: up[1] === lo[0], twin, chart: chartNo(p.s, p.a)};
+}
+
+/* ================= state ================= */
+const TAU = Math.PI * 2, DA = TAU / COLS;
+const st = {s: 0, a: 0, swap: false, script: 'he', show: 'both', found: null, hover: null};
+const view = {t: 0, tT: 0, rot: 0, rotT: 0, adv: 0, advT: 0, yaw: -DA / 2, yawT: -DA / 2, top: 1, topT: 1, bot: 1, botT: 1};
+let runId = 0;
+const hb = arr => '<bdi lang="he" class="he">' + arr.map(i => HE[i]).join('') + '</bdi>';
+const foundHere = () => { const f = st.found; return f && f.s === st.s && f.a === st.a && f.swap === st.swap ? f : null; };
+const pad = (n, w) => String(n).padStart(w, '0');
+
+/* ================= the chart ================= */
+const wall = $('#wall'), wallScroll = $('#wallScroll');
+const cells = [], ups = [], los = [];
+function buildWall(){
+  const nums = document.createElement('div'); nums.className = 'colnums';
+  nums.innerHTML = '<i class="gut"></i>' + Array.from({length: COLS}, (_, c) => '<i>' + (c + 1) + '</i>').join('') + '<i class="gut"></i>';
+  wall.appendChild(nums);
+  for (let r = 0; r < ROWS; r++) {
+    const line = document.createElement('div'); line.className = 'line';
+    const rank = document.createElement('span'); rank.className = 'rank'; rank.textContent = (r + 1) + ':';
+    const track = document.createElement('div'); track.className = 'track';
+    cells[r] = []; ups[r] = []; los[r] = [];
+    for (let c = 0; c < COLS; c++) {
+      const cell = document.createElement('div'); cell.className = 'cell'; cell.style.setProperty('--c', c);
+      cell.dataset.r = r; cell.dataset.c = c; track.appendChild(cell); cells[r][c] = cell;
+    }
+    for (let c = 0; c < COLS; c++) {
+      const u = document.createElement('div'); u.className = 'pr up'; u.innerHTML = '<span></span><span></span>'; track.appendChild(u); ups[r][c] = u;
+      const l = document.createElement('div'); l.className = 'pr lo'; l.innerHTML = '<span></span><span></span>'; l.style.setProperty('--c', c); track.appendChild(l); los[r][c] = l;
+    }
+    const end = document.createElement('span'); end.className = 'endgut';
+    line.append(rank, track, end); wall.appendChild(line);
+  }
+  wall.addEventListener('animationend', e => e.target.classList.remove('hop'));
+  wall.addEventListener('pointerover', e => { const cell = e.target.closest('.cell'); if (cell) setHover(+cell.dataset.r, +cell.dataset.c); });
+  wall.addEventListener('pointerleave', () => setHover(null));
+  wall.addEventListener('click', e => { const cell = e.target.closest('.cell'); if (cell) setHover(+cell.dataset.r, +cell.dataset.c); });
+}
+function setPair(el, p){
+  const set = st.script === 'he' ? HE : PRINT, a = set[p[0]], b = set[p[1]];
+  if (el.firstChild.textContent !== a) el.firstChild.textContent = a;
+  if (el.lastChild.textContent !== b) el.lastChild.textContent = b;
+}
+function renderWall(animate){
+  const q = seqs(st.swap), f = foundHere();
+  const marked = (r, c) => !!f && ((f.r === r && f.c === c) || (!!f.twin && f.twin.r === r && f.twin.c === c));
+  wall.dataset.script = st.script; wall.dataset.show = st.show;
+  wall.classList.toggle('still', !animate);
+  for (let r = 0; r < ROWS; r++) {
+    for (let n = 0; n < COLS; n++) {
+      const el = ups[r][n], c = mod(n - st.s, COLS);
+      if (el._c !== c) {
+        if (animate && el._c !== undefined && Math.abs(el._c - c) > 1) el.classList.add('hop');
+        el.style.setProperty('--c', c); el._c = c;
+      }
+      setPair(el, q.U[r * COLS + n]);
+      el.classList.toggle('on', linkedAt(st.swap, st.s, st.a, r, c));
+      el.classList.toggle('hit', marked(r, c));
+    }
+    for (let c = 0; c < COLS; c++) {
+      const on = linkedAt(st.swap, st.s, st.a, r, c);
+      setPair(los[r][c], lowerAt(st.swap, st.a, r, c));
+      los[r][c].classList.toggle('on', on);
+      los[r][c].classList.toggle('hit', marked(r, c));
+      const cl = cells[r][c].classList;
+      cl.toggle('on', on);
+      cl.toggle('hit', !!f && f.r === r && f.c === c);
+      cl.toggle('twin', !!f && !!f.twin && f.twin.r === r && f.twin.c === c);
+    }
+  }
+  if (!animate) requestAnimationFrame(() => wall.classList.remove('still'));
+}
+let liftTimer = 0;
+function liftAnim(dir){
+  if (REDUCED) return;
+  wall.classList.remove('rise', 'fall'); void wall.offsetWidth;
+  wall.classList.add(dir > 0 ? 'rise' : 'fall');
+  clearTimeout(liftTimer); liftTimer = setTimeout(() => wall.classList.remove('rise', 'fall'), 380);
+}
+function gateText(r, c){
+  const u = upperAt(st.swap, st.s, r, c), l = lowerAt(st.swap, st.a, r, c);
+  const show = arr => st.script === 'he' ? '<bdi lang="he" class="he">' + arr.map(i => HE[i]).join('') + '</bdi>' : arr.map(i => PRINT[i]).join('');
+  const head = 'LINE ' + pad(r + 1, 2) + '  POSITION ' + pad(c + 1, 2) + '  &nbsp; ' + show(u) + ' OVER ' + show(l) + '  &nbsp; ';
+  return head + (u[1] === l[0] ? 'READS ' + show([u[0], u[1], l[1]]) : 'NOT LINKED');
+}
+function renderHeads(){
+  const n = LINKS[st.swap ? 1 : 0][st.a][st.s].n;
+  $('#pageHead').innerHTML =
+    '<span>ROTATION = ' + (st.s + 1) + '</span><span>ADVANCE = ' + (st.a + 1) + '</span>' +
+    '<span>CHART ' + pad(chartNo(st.s, st.a), 3) + ' OF 231</span><span>' + pad(n, 3) + ' LINKED GATES</span>' +
+    '<span class="legend">' + (st.swap ? 'FORWARD:\n REVERSE:' : 'REVERSE:\n FORWARD:') + '</span>';
+  $('#indexHead').innerHTML = '<span>INDEX OF CHARTS 001 TO 231</span><span>' + (st.swap ? 'SECOND RUN' : 'FIRST RUN') + '</span><span>53,361 GATES</span>';
+  $('#sOut').textContent = 'Rotation ' + (st.s + 1) + ' of 21';
+  $('#aOut').textContent = 'Advance ' + (st.a + 1) + ' of 11';
+  renderReadout(); renderNotes();
+}
+function renderReadout(){
+  const f = foundHere(), h = st.hover;
+  $('#readout').innerHTML = h ? gateText(h.r, h.c) : f ? gateText(f.r, f.c) : 'POINT AT A GATE TO READ IT';
+}
+function setHover(r, c){
+  st.hover = r === null ? null : {r, c};
+  renderReadout(); kick();
+}
+let lastEye = null;
+function renderNotes(){
+  const eye = smooth(view.t) >= 0.5;
+  if (eye !== lastEye) { lastEye = eye; $('#scopeHint').textContent = eye ? 'Tipped toward you. Drag to walk round the wheels.' : 'Seen from above. Drag the wheel to turn the top pairs.'; }
+  const side = st.script === 'he' ? ['right', 'left'] : ['left', 'right'];
+  $('#scopeCap').textContent = st.show === 'both'
+    ? 'Each cell is a gate, with the top wheel\'s pair on the ' + side[0] + ' and the bottom wheel\'s on the ' + side[1] + '. Bright gates are linked. Dim gates are not.'
+    : 'Only the ' + st.show + ' wheel is showing: ' + ((st.show === 'top') !== st.swap ? 'the reverse pairs.' : 'the forward pairs.');
+}
+
+/* ================= the scope ================= */
+const cv = $('#wheel'), ctx = cv.getContext('2d');
+let W = 600, DPR = 1, fam = 'sans-serif', mono = 'monospace';
+const RIN = 0.40, STEP = (1 - RIN) / ROWS, H0 = 0.30, EPS = 0.21 * DA;
+const ringR = k => 1 - k * STEP;        // k = 0 at the rim, 11 at the hub; rank r is centred on k = r + 0.5
+
+// The 1970s display tipped the top of the wheel toward the viewer until the eye sat between the two wheels.
+// Until the last stretch the wheels lie in one plane with their pairs side by side; then they part.
+function camera(e){
+  const a = (Math.PI / 2) * e, part = smooth(clamp01((e - 0.7) / 0.3));
+  const g = {ca: Math.cos(a), sa: Math.sin(a), D: lerp(6, 1.5, e), f: lerp(5.58, 1.5, e), h: H0 * part, part, e, S: 0.985 * W / 2, cx: W / 2, cy: W / 2};
+  const n = g.f * (g.ca + g.h * g.sa) / (g.D - g.sa + g.h * g.ca), s = g.f * (-g.ca - g.h * g.sa) / (g.D + g.sa - g.h * g.ca);
+  g.cy += (n + s) / 2 * g.S * (1 - part);            // keep the tipped disc centred until the wheels part
+  return g;
+}
+// z is +h for the bottom wheel and -h for the top wheel, so that at eye level the top wheel is overhead
+function proj(rad, th, z, g){
+  const x = rad * Math.sin(th), y = rad * Math.cos(th);
+  const d = g.D - (y * g.sa + z * g.ca), p = g.f / d;
+  return [g.cx + x * p * g.S, g.cy - (y * g.ca - z * g.sa) * p * g.S, p, d];
+}
+function cellPath(r, c, z, off, g){
+  const pth = new Path2D(), a0 = (c - 0.5) * DA + off;
+  for (let i = 0; i <= 3; i++) { const p = proj(ringR(r), a0 + i * DA / 3, z, g); i ? pth.lineTo(p[0], p[1]) : pth.moveTo(p[0], p[1]); }
+  for (let i = 3; i >= 0; i--) { const p = proj(ringR(r + 1), a0 + i * DA / 3, z, g); pth.lineTo(p[0], p[1]); }
+  pth.closePath(); return pth;
+}
+let lastCam = null;
+function draw(){
+  const e = smooth(view.t), g = camera(e), yaw = view.yaw * smooth(clamp01(e / 0.45));
+  lastCam = g;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const bg = ctx.createRadialGradient(W / 2, W / 2, W * 0.05, W / 2, W / 2, W * 0.74);
+  bg.addColorStop(0, '#101B31'); bg.addColorStop(1, '#070B14');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, W);
+
+  const sN = mod(Math.round(view.rot), COLS), aN = mod(Math.round(view.adv), ROWS);
+  const frac = view.rot - Math.round(view.rot);
+  const settle = Math.max(0, 1 - 2 * Math.abs(frac)) * Math.max(0, 1 - 2 * Math.abs(view.adv - Math.round(view.adv)));
+  const mask = LINKS[st.swap ? 1 : 0][aN][sN].mask;
+  const both = Math.min(view.top, view.bot), paired = both > 0.5;
+  const eps = EPS * (1 - g.part) * both * (st.script === 'he' ? -1 : 1);      // top pair sits to the reading side of the bottom pair
+  const zT = -g.h, zB = g.h, split = g.h > 0.004;
+  const fog = d => 1 - e * 0.72 * clamp01((d - (g.D - 1)) / 2);               // 1 at the near rim, dim at the far rim
+
+  // the frame of each wheel: 12 rings and 21 joints
+  ctx.lineWidth = 1;
+  const wheelFrame = (z, off, alpha) => {
+    if (alpha < 0.02) return;
+    const b = [new Path2D(), new Path2D(), new Path2D()];
+    const seg = (p, q2) => { const d = fog((p[3] + q2[3]) / 2), k = b[d > 0.72 ? 2 : d > 0.45 ? 1 : 0]; k.moveTo(p[0], p[1]); k.lineTo(q2[0], q2[1]); };
+    for (let k = 0; k <= ROWS; k++) {
+      let prev = proj(ringR(k), 0, z, g);
+      for (let i = 1; i <= 63; i++) { const p = proj(ringR(k), i * TAU / 63, z, g); seg(prev, p); prev = p; }
+    }
+    for (let c = 0; c < COLS; c++) {
+      const th = (c - 0.5) * DA + off;
+      let prev = proj(ringR(0), th, z, g);
+      for (let k = 1; k <= ROWS; k++) { const p = proj(ringR(k), th, z, g); seg(prev, p); prev = p; }
+    }
+    ['rgba(126,160,214,.10)', 'rgba(126,160,214,.17)', 'rgba(126,160,214,.26)'].forEach((col, i) => { ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.stroke(b[i]); });
+    ctx.globalAlpha = 1;
+  };
+  wheelFrame(zB, yaw, view.bot);
+  if (split || view.bot < 0.5) wheelFrame(zT, yaw - frac * DA, view.top * (split ? 0.8 : 1));
+
+  // linked gates glow on the bottom wheel
+  if (paired && settle > 0.02) for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (!mask[r * COLS + c]) continue;
+    const mid = proj(ringR(r + 0.5), c * DA + yaw, zB, g);
+    ctx.fillStyle = 'rgba(120,168,255,' + (0.13 * settle * fog(mid[3]) * both).toFixed(3) + ')';
+    ctx.fill(cellPath(r, c, zB, yaw, g));
+  }
+
+  // the letter pairs: upright, as the display drew them
+  const q = seqs(st.swap), set = st.script === 'he' ? HE : DISP, items = [];
+  const u = lerp(0.040, 0.031, e);
+  const label = (rad, th, z, pr, on, alpha, r, c, mate) => {
+    if (alpha < 0.02) return;
+    const p = proj(rad, th, z, g), want = u * p[2] * g.S;
+    const near = [proj(rad - STEP, th, z, g), proj(rad, th + DA, z, g)];
+    if (mate !== null) near.push(proj(rad, mate, -z, g));
+    let px = want;
+    for (const n of near) px = Math.min(px, Math.max(Math.abs(n[0] - p[0]) / 1.3, Math.abs(n[1] - p[1]) / 0.92));
+    const room = clamp01(px / (want * 0.8));
+    items.push([p[3], p[0], p[1], px, set[pr[0]] + set[pr[1]], on, alpha * fog(p[3]) * room * room, r, c]);
+  };
+  for (let r = 0; r < ROWS; r++) for (let n = 0; n < COLS; n++) {
+    const cf = mod(n - view.rot, COLS), c = mod(Math.round(cf), COLS), th = cf * DA + yaw;
+    label(ringR(r + 0.5), th - eps, zT, q.U[r * COLS + n], paired ? (mask[r * COLS + c] ? settle : 0) : 0.8, view.top, r, c, paired ? th + eps : null);
+  }
+  for (let L = 0; L < ROWS; L++) for (let c = 0; c < COLS; c++) {
+    const rf = mod(L - view.adv, ROWS), rr = mod(Math.round(rf), ROWS), th = c * DA + yaw;
+    label(ringR(rf + 0.5), th + eps, zB, q.L[L * COLS + c], paired ? (mask[rr * COLS + c] ? settle : 0) : 0.8, view.bot * (rf > ROWS - 1 ? ROWS - rf : 1), rr, c, paired ? th - eps : null);
+  }
+  if (e > 0.01) items.sort((p, q2) => q2[0] - p[0]);
+  const f = settle > 0.6 && sN === st.s && aN === st.a ? foundHere() : null;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const face = st.script === 'he' ? fam : mono;
+  for (const it of items) {
+    if (it[3] < 3.4) continue;
+    const hit = f && ((f.r === it[7] && f.c === it[8]) || (f.twin && f.twin.r === it[7] && f.twin.c === it[8]));
+    ctx.font = (it[5] > 0.9 ? '700 ' : '400 ') + it[3].toFixed(1) + 'px ' + face;
+    if (hit) ctx.fillStyle = 'rgba(255,200,210,' + it[6].toFixed(3) + ')';
+    else {
+      const al = lerp(0.5, 0.96, it[5]) * it[6];
+      ctx.fillStyle = it[5] > 0.5 ? 'rgba(226,238,255,' + al.toFixed(3) + ')' : 'rgba(150,180,224,' + al.toFixed(3) + ')';
+    }
+    ctx.fillText(it[4], it[1], it[2]);
+  }
+
+  // position numbers round the rim
+  const zN = view.bot > 0.5 ? zB : zT;
+  for (let c = 0; c < COLS; c++) {
+    const p = proj(ringR(-0.42), c * DA + yaw, zN, g);
+    ctx.font = '400 ' + Math.min(15, Math.max(7.5, 0.03 * p[2] * g.S)).toFixed(1) + 'px ' + mono;
+    ctx.fillStyle = 'rgba(143,169,208,' + (0.85 * fog(p[3])).toFixed(3) + ')';
+    ctx.fillText(String(c + 1), p[0], p[1]);
+  }
+
+  // a gate drawn as a doorway between the two wheels
+  const doorway = (r, c, posts) => {
+    if (view.bot > 0.5) { const pth = cellPath(r, c, zB, yaw, g); if (posts) ctx.fill(pth); ctx.stroke(pth); }
+    if (view.top > 0.5 && (split || view.bot <= 0.5)) { const pth = cellPath(r, c, zT, yaw, g); if (posts) ctx.fill(pth); ctx.stroke(pth); }
+    if (split && paired) {
+      ctx.beginPath();
+      for (const rad of [ringR(r), ringR(r + 1)]) for (const th of [(c - 0.5) * DA + yaw, (c + 0.5) * DA + yaw]) {
+        const p1 = proj(rad, th, zB, g), p2 = proj(rad, th, zT, g); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
+      }
+      ctx.stroke();
+    }
+  };
+  if (st.hover && settle > 0.6) { ctx.strokeStyle = 'rgba(226,238,255,.7)'; ctx.lineWidth = 1; doorway(st.hover.r, st.hover.c, false); }
+  if (f) {
+    ctx.save(); ctx.shadowColor = '#FF5C77'; ctx.shadowBlur = 14; ctx.lineWidth = 2; ctx.strokeStyle = '#FF7388'; ctx.fillStyle = 'rgba(255,92,119,.16)';
+    doorway(f.r, f.c, true);
+    if (f.twin) { ctx.shadowBlur = 0; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5; doorway(f.twin.r, f.twin.c, false); }
+    ctx.restore();
+  }
+}
+let raf = 0, lastT = 0;
+const EASE = [['rot', 'rotT', 90], ['adv', 'advT', 90], ['yaw', 'yawT', 170], ['t', 'tT', 330], ['top', 'topT', 140], ['bot', 'botT', 140]];
+function kick(){ if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); } }
+function frame(now){
+  raf = 0;
+  const dt = Math.min(50, now - lastT); lastT = now;
+  let moving = false;
+  for (const [v, t, tau] of EASE) {
+    const d = view[t] - view[v];
+    if (Math.abs(d) > 0.002) { view[v] += d * (REDUCED ? 1 : 1 - Math.exp(-dt / tau)); moving = true; } else view[v] = view[t];
+  }
+  const tv = Math.round(view.t * 100), slider = $('#tilt');
+  if (+slider.value !== tv) slider.value = tv;
+  draw(); renderNotes();
+  if (moving) kick();
+}
+function aimYaw(){
+  const f = foundHere();
+  const want = f ? -f.c * DA : -DA / 2;                      // swing the found gate round to face the viewer
+  view.yawT = view.yaw + Math.atan2(Math.sin(want - view.yaw), Math.cos(want - view.yaw));
+  kick();
+}
+function sizeCanvases(){
+  const box = $('#scope').getBoundingClientRect();
+  W = Math.max(200, Math.round(box.width)); DPR = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W * DPR; cv.height = W * DPR;
+  const cs = getComputedStyle(document.documentElement);
+  fam = cs.getPropertyValue('--letters').trim() || fam; mono = cs.getPropertyValue('--machine').trim() || mono;
+  draw(); drawOverview();
+}
+
+// from above, dragging turns the top wheel; at eye level it walks round both, as the display's dials did
+let drag = null;
+const pointerAngle = ev => { const b = cv.getBoundingClientRect(), g = lastCam; return Math.atan2(ev.clientX - b.left - g.cx, -(ev.clientY - b.top - g.cy)); };
+cv.addEventListener('pointerdown', ev => { runId++; drag = {x: ev.clientX, ang: pointerAngle(ev)}; try { cv.setPointerCapture(ev.pointerId); } catch (err) {} });
+cv.addEventListener('pointermove', ev => {
+  if (!drag || !lastCam) return;
+  const dx = ev.clientX - drag.x; drag.x = ev.clientX;
+  if (lastCam.e >= 0.5) { view.yaw += dx / (2.4 * lastCam.S); view.yawT = view.yaw; kick(); return; }
+  let d;
+  if (ev.pointerType === 'mouse') { const a = pointerAngle(ev); let da = a - drag.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); drag.ang = a; d = -da / DA; }
+  else d = -dx / (lastCam.S * 0.7 * DA);
+  view.rot += d; view.rotT = view.rot;
+  const sNew = mod(Math.round(view.rot), COLS);
+  if (sNew !== st.s) { st.s = sNew; render(true); } else kick();
+});
+const endDrag = () => { if (!drag) return; drag = null; view.rotT = Math.round(view.rot); kick(); };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('keydown', ev => {
+  const m = {ArrowLeft: () => turn(1), ArrowRight: () => turn(-1), ArrowUp: () => lift(1), ArrowDown: () => lift(-1)}[ev.key];
+  if (m) { ev.preventDefault(); runId++; m(); }
+});
+
+/* ================= all 231 charts ================= */
+const ov = $('#overview'), octx = ov.getContext('2d');
+const OV = {mini: 2, gx: 6, gy: 9, ax: 30, ay: 18};
+OV.tw = COLS * OV.mini; OV.th = ROWS * OV.mini;
+OV.w = OV.ax + COLS * OV.tw + (COLS - 1) * OV.gx + 6; OV.h = OV.ay + ROWS * OV.th + (ROWS - 1) * OV.gy + 8;
+let ovHover = null;
+function drawOverview(){
+  const cs = getComputedStyle(document.documentElement), tok = n => cs.getPropertyValue(n).trim();
+  const ink = tok('--ink'), soft = tok('--ink-soft'), rule = tok('--rule'), paper = tok('--paper'), band = tok('--band'), pencil = tok('--pencil');
+  ov.width = OV.w * DPR; ov.height = OV.h * DPR; ov.style.width = OV.w + 'px'; ov.style.height = OV.h + 'px';
+  octx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  octx.clearRect(0, 0, OV.w, OV.h);
+  octx.font = '400 10px ' + mono; octx.textBaseline = 'middle'; octx.fillStyle = soft;
+  octx.textAlign = 'center';
+  for (let s = 0; s < COLS; s++) octx.fillText(String(s + 1), OV.ax + s * (OV.tw + OV.gx) + OV.tw / 2, 8);
+  octx.textAlign = 'right';
+  for (let a = 0; a < ROWS; a++) octx.fillText(String(a + 1), OV.ax - 9, OV.ay + a * (OV.th + OV.gy) + OV.th / 2);
+  const all = LINKS[st.swap ? 1 : 0], f = st.found && st.found.swap === st.swap ? st.found : null;
+  for (let a = 0; a < ROWS; a++) for (let s = 0; s < COLS; s++) {
+    const x = OV.ax + s * (OV.tw + OV.gx), y = OV.ay + a * (OV.th + OV.gy), m = all[a][s].mask;
+    octx.fillStyle = all[a][s].n ? paper : band; octx.fillRect(x, y, OV.tw, OV.th);
+    octx.strokeStyle = rule; octx.lineWidth = 1; octx.strokeRect(x - 0.5, y - 0.5, OV.tw + 1, OV.th + 1);
+    octx.fillStyle = ink;
+    for (let i = 0; i < m.length; i++) if (m[i]) octx.fillRect(x + (i % COLS) * OV.mini, y + Math.floor(i / COLS) * OV.mini, OV.mini, OV.mini);
+    if (f && f.s === s && f.a === a) { octx.strokeStyle = pencil; octx.lineWidth = 2; octx.strokeRect(x - 3, y - 3, OV.tw + 6, OV.th + 6); }
+    else if (st.s === s && st.a === a) { octx.strokeStyle = ink; octx.lineWidth = 1.5; octx.strokeRect(x - 3, y - 3, OV.tw + 6, OV.th + 6); }
+    else if (ovHover && ovHover.s === s && ovHover.a === a) { octx.strokeStyle = soft; octx.lineWidth = 1; octx.strokeRect(x - 2.5, y - 2.5, OV.tw + 5, OV.th + 5); }
+  }
+  const h = ovHover || {s: st.s, a: st.a}, n = all[h.a][h.s].n;
+  $('#indexFoot').textContent = 'ROTATION = ' + (h.s + 1) + '   ADVANCE = ' + (h.a + 1) + '   CHART ' + pad(chartNo(h.s, h.a), 3) + '   ' + pad(n, 3) + ' LINKED GATES';
+}
+function tileAt(ev){
+  const b = ov.getBoundingClientRect();
+  const s = Math.floor((ev.clientX - b.left - OV.ax + OV.gx / 2) / (OV.tw + OV.gx)), a = Math.floor((ev.clientY - b.top - OV.ay + OV.gy / 2) / (OV.th + OV.gy));
+  return s >= 0 && s < COLS && a >= 0 && a < ROWS ? {s, a} : null;
+}
+ov.addEventListener('pointermove', ev => { const t = tileAt(ev); if ((t && t.s) !== (ovHover && ovHover.s) || (t && t.a) !== (ovHover && ovHover.a)) { ovHover = t; drawOverview(); } });
+ov.addEventListener('pointerleave', () => { ovHover = null; drawOverview(); });
+ov.addEventListener('click', ev => { const t = tileAt(ev); if (t) { runId++; jump(t.s, t.a); } });
+
+/* ================= moves ================= */
+function render(animate){ renderWall(animate); renderHeads(); drawOverview(); kick(); }
+function turn(d){ st.s = mod(st.s + d, COLS); view.rotT = Math.round(view.rotT) + d; render(true); }
+function lift(d){ st.a = mod(st.a + d, ROWS); view.advT = Math.round(view.advT) + d; liftAnim(d); render(true); }
+function jump(s, a){
+  let ds = mod(s - st.s, COLS); if (ds > COLS / 2) ds -= COLS;
+  let da = mod(a - st.a, ROWS); if (da > ROWS / 2) da -= ROWS;
+  st.s = s; st.a = a; view.rotT = Math.round(view.rotT) + ds; view.advT = Math.round(view.advT) + da;
+  render(false);
+}
+const press = (sel, test) => $$(sel + ' button').forEach(x => x.setAttribute('aria-pressed', String(test(x))));
+function setSwap(b){ st.swap = b; press('#segSwap', x => (x.dataset.swap === '1') === b); render(false); }
+function setScript(v){ st.script = v; press('#segScript', x => x.dataset.script === v); render(false); }
+function setShow(m){
+  st.show = m; view.topT = m === 'bottom' ? 0 : 1; view.botT = m === 'top' ? 0 : 1;
+  press('#segShow', x => x.dataset.show === m); render(true);
+}
+function setTilt(v){ view.tT = v; kick(); }
+
+/* ================= the hunt ================= */
+const resultEl = $('#result');
+function profile(w, ok){
+  // the word's path through the alphabet: alef low, tav high
+  const four = w.length === 4, xs = four ? [130, 96, 62, 28] : [124, 80, 36];
+  const y = i => 60 - i * (50 / 21), col = ok ? 'var(--pencil)' : 'var(--ink-soft)', dash = ok ? '' : ' stroke-dasharray="4 3"';
+  const segs = four ? [[0, 1], [2, 3]] : [[0, 1], [1, 2]];
+  let s = '<svg viewBox="0 0 150 92" role="img" aria-label="The letters plotted by their place in the alphabet">';
+  s += '<line x1="12" y1="6" x2="12" y2="64" style="stroke:var(--rule)"/><text x="6" y="12" text-anchor="middle" style="font:9px var(--letters);fill:var(--ink-soft)">ת</text><text x="6" y="64" text-anchor="middle" style="font:9px var(--letters);fill:var(--ink-soft)">א</text>';
+  for (const [a, b] of segs) s += '<line x1="' + xs[a] + '" y1="' + y(w[a]).toFixed(1) + '" x2="' + xs[b] + '" y2="' + y(w[b]).toFixed(1) + '" style="stroke:' + col + ';stroke-width:2"' + dash + '/>';
+  w.forEach((i, n) => { s += '<circle cx="' + xs[n] + '" cy="' + y(i).toFixed(1) + '" r="3.4" style="fill:' + col + '"/><text x="' + xs[n] + '" y="84" text-anchor="middle" style="font:700 15px var(--letters);fill:var(--ink)">' + HE[i] + '</text>'; });
+  return s + '</svg>';
+}
+function showResult(state, html, glyph){
+  resultEl.dataset.state = state;
+  resultEl.classList.toggle('solo', !glyph);
+  resultEl.innerHTML = (glyph || '') + '<div>' + html + '</div>';
+}
+function describe(w, res){
+  const word = hb(w), ords = w.map(i => '<bdi lang="he">' + HE[i] + '</bdi> is letter ' + (i + 1)).join(', ');
+  if (!res.ok) {
+    if (res.why === 'length') return '<p>Enter three or four Hebrew letters. The buttons under the box type them for you.</p>';
+    if (res.why === 'double') return '<p>' + word + ' cannot be a gate, because no pair joins a letter to itself.</p>';
+    const dir = res.why === 'downhill' ? 'down' : 'up';
+    if (w.length === 3) return '<p>' + word + ' never appears. Two pairs join into one word only when the middle letter is the earliest of the three in the alphabet, or the latest in the second run. These letters only go ' + dir + ': ' + ords + '.</p>';
+    return '<p>' + word + ' never appears. One of its two pairs has to step down the alphabet and the other up. Here both step ' + dir + ': ' + ords + '.</p>';
+  }
+  const where = 'line ' + (res.r + 1) + ', position ' + (res.c + 1);
+  const heading = 'rotation ' + (res.s + 1) + (res.a ? ', advance ' + (res.a + 1) : '');
+  const plain = (res.s ? 'the top wheel turned ' + res.s + (res.s === 1 ? ' notch' : ' notches') : 'the top wheel at its start') +
+    (res.a ? ' and the bottom lines lifted ' + res.a + (res.a === 1 ? ' rank' : ' ranks') : '');
+  const lead = (res.swap ? 'In the second run, ' : '') + word;
+  let msg = res.linked
+    ? lead + ' appears at ' + where + ', on the chart headed ' + heading + ' (' + plain + ').'
+    : lead + ' appears as two pairs that do not link, ' + hb(res.up) + ' over ' + hb(res.lo) + ', at ' + where + ', on the chart headed ' + heading + ' (' + plain + ').';
+  if (res.twin) msg += ' Read upside-down, the same gate also sits at ' + (res.twin.r + 1) + ':' + (res.twin.c + 1) + '.';
+  return '<p>' + msg + '</p><button type="button" class="seeit" id="seeit">See it on the chart</button>';
+}
+function markWords(w, state){
+  const k = w.join(',');
+  $$('.word').forEach(b => { if (normalize(b.dataset.word).join(',') === k) b.dataset.state = state; });
+}
+function reveal(res){
+  const x = res.c * parseFloat(getComputedStyle(wall).getPropertyValue('--cw')) - wallScroll.clientWidth / 2 + 80;
+  wallScroll.scrollTo({left: Math.max(0, x), behavior: REDUCED ? 'auto' : 'smooth'});
+}
+async function hunt(text, fromStart, pace){
+  const id = ++runId, w = normalize(text), res = locate(w);
+  if (!res.ok) {
+    showResult(res.why === 'length' || res.why === 'double' ? 'idle' : 'never', describe(w, res), w.length === 3 || w.length === 4 ? profile(w, false) : '');
+    if (res.why === 'downhill' || res.why === 'uphill') { markWords(w, 'never'); st.found = null; render(true); }
+    return res;
+  }
+  showResult('found', describe(w, res), profile(w, true));
+  markWords(w, 'found');
+  st.found = null;
+  if (st.show !== 'both') setShow('both');
+  if (st.swap !== res.swap) setSwap(res.swap);
+  if (fromStart && (st.s || st.a)) { jump(0, 0); await wait(REDUCED ? 0 : 420); if (id !== runId) return res; }
+  if (REDUCED) jump(res.s, res.a);
+  else {
+    if (st.a !== res.a) { const da = mod(res.a - st.a, ROWS); if (da === 1) lift(1); else if (da === ROWS - 1) lift(-1); else jump(st.s, res.a); await wait(460); if (id !== runId) return res; }
+    const steps = mod(res.s - st.s, COLS), gap = pace || (steps > 12 ? 150 : 230);
+    for (let i = 0; i < steps; i++) { turn(1); await wait(gap); if (id !== runId) return res; }
+  }
+  st.found = res; render(true); aimYaw(); reveal(res);
+  return res;
+}
+
+/* ================= the six steps ================= */
+function bringScope(){
+  const b = $('#scope').getBoundingClientRect();
+  if (b.top < -8 || b.bottom > innerHeight + 8) $('#bench').scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block: 'start'});
+}
+function goStep(n){
+  runId++;
+  $$('#steps li').forEach(li => +li.dataset.step === n ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'));
+  if (st.swap) setSwap(false);
+  if (n <= 3) { st.found = null; setShow(n === 1 ? 'bottom' : n === 2 ? 'top' : 'both'); jump(0, 0); setTilt(0); aimYaw(); }
+  else if (n === 4) { setShow('both'); turn(1); }
+  else if (n === 5) { setShow('both'); hunt('נגע', true, 200); }
+  else {
+    const res = locate(normalize('נגע'));
+    setShow('both'); if (st.s !== res.s || st.a !== res.a) jump(res.s, res.a);
+    st.found = res; markWords(normalize('נגע'), 'found'); showResult('found', describe(normalize('נגע'), res), profile(normalize('נגע'), true));
+    render(false); aimYaw(); setTilt(1);
+  }
+  bringScope();
+}
+
+/* ================= wiring ================= */
+function buildAlphabet(){
+  const box = $('#alphabet'), input = $('#word');
+  HE.forEach(ch => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ch; b.lang = 'he'; b.addEventListener('click', () => { if (normalize(input.value).length < 4) input.value += ch; }); box.appendChild(b); });
+  const del = document.createElement('button'); del.type = 'button'; del.className = 'erase'; del.textContent = 'Erase'; del.dir = 'ltr';
+  del.addEventListener('click', () => { input.value = Array.from(input.value).slice(0, -1).join(''); });
+  box.appendChild(del);
+}
+function idle(){ showResult('idle', '<p>Nothing hunted yet. Tap a word in the mishnah to see whether the wheels can spell it.</p>', ''); }
+function start(data){
+  buildWall(); buildAlphabet();
+  if (data && typeof data.s === 'number') {
+    st.s = mod(data.s | 0, COLS); st.a = mod(data.a | 0, ROWS); st.swap = !!data.swap; st.script = data.script === 'la' ? 'la' : 'he';
+    st.show = ['both', 'top', 'bottom'].includes(data.show) ? data.show : 'both';
+    view.rot = view.rotT = st.s; view.adv = view.advT = st.a;
+    view.top = view.topT = st.show === 'bottom' ? 0 : 1; view.bot = view.botT = st.show === 'top' ? 0 : 1;
+    if (typeof data.tilt === 'number') { $('#tilt').value = data.tilt; view.t = view.tT = clamp01(data.tilt / 100); }
+    if (data.word) $('#word').value = String(data.word).slice(0, 6);
+    press('#segSwap', x => (x.dataset.swap === '1') === st.swap);
+    press('#segScript', x => x.dataset.script === st.script);
+    press('#segShow', x => x.dataset.show === st.show);
+  }
+  idle();
+  sizeCanvases(); render(false);
+
+  $('#turnL').addEventListener('click', () => { runId++; turn(1); });
+  $('#turnR').addEventListener('click', () => { runId++; turn(-1); });
+  $('#advUp').addEventListener('click', () => { runId++; lift(1); });
+  $('#advDown').addEventListener('click', () => { runId++; lift(-1); });
+  $('#reset').addEventListener('click', () => { runId++; st.found = null; if (st.swap) setSwap(false); setShow('both'); jump(0, 0); setTilt(0); aimYaw(); idle(); });
+  $('#segSwap').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { runId++; setSwap(b.dataset.swap === '1'); } });
+  $('#segScript').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) setScript(b.dataset.script); });
+  $('#segShow').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) setShow(b.dataset.show); });
+  $('#tilt').addEventListener('input', ev => { view.t = view.tT = ev.target.value / 100; kick(); });
+  $('#finder').addEventListener('submit', ev => { ev.preventDefault(); hunt($('#word').value || $('#word').placeholder, false); });
+  document.addEventListener('click', ev => {
+    const g = ev.target.closest('[data-go]');
+    if (g) { goStep(+g.dataset.go); return; }
+    const b = ev.target.closest('[data-word]');
+    if (b) { $('#word').value = b.dataset.word; hunt(b.dataset.word, false); bringScope(); return; }
+    if (ev.target.id === 'seeit') $('#chart').scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block: 'start'});
+  });
+
+  if (window.ResizeObserver) new ResizeObserver(sizeCanvases).observe($('#scope')); else addEventListener('resize', sizeCanvases);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeCanvases);
+  new MutationObserver(drawOverview).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawOverview);
+}
+
+window.gates = {locate, normalize, state: st, view, links: LINKS, hunt, jump, goStep, setShow, setScript, setTilt, upperAt, lowerAt, PRINT, DISP};
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({s: st.s, a: st.a, swap: st.swap, script: st.script, show: st.show, tilt: +$('#tilt').value, word: $('#word').value}));
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
